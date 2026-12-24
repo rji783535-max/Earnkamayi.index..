@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earn Money - Platform</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;}
+
+/* 1. AUTH */
+#authView{background:linear-gradient(135deg,#071b19,#123d32);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;color:#fff;}
+.auth-container{width:100%;max-width:390px;background:#142b27;padding:28px 22px;border-radius:20px;border:1px solid #28564b;box-shadow:0 15px 40px #0006;}
+.logo{text-align:center;font-size:30px;font-weight:bold;color:#35df9e;margin-bottom:8px;}
+.subtitle{text-align:center;color:#b8ccc4;margin-bottom:22px;font-size:14px;}
+.tabs{display:flex;gap:10px;margin-bottom:20px;}
+.tabs button{width:50%;padding:12px;border:0;border-radius:9px;background:#263e38;color:#fff;font-weight:bold;cursor:pointer;}
+.tabs button.active{background:#35df9e;color:#08251b;}
+.auth-container h2{margin-bottom:16px;font-size:22px;}
+.auth-container label{display:block;margin-bottom:6px;font-size:13px;color:#c9ddd5;}
+.auth-container input{width:100%;padding:13px;margin-bottom:14px;background:#0b1c19;border:1px solid #42675c;border-radius:9px;color:#fff;outline:none;font-size:15px;}
+.main-btn{width:100%;padding:14px;background:#35df9e;color:#08251b;border:0;border-radius:9px;font-weight:bold;font-size:16px;cursor:pointer;}
+.demo-btn{width:100%;padding:11px;margin-top:10px;background:transparent;color:#35df9e;border:1px solid #35df9e;border-radius:9px;font-weight:bold;font-size:13px;cursor:pointer;}
+.form{display:none;}.form.active{display:block;}
+.message{margin-top:12px;font-size:13px;color:#ffcf75;text-align:center;min-height:18px;}
+.support{text-align:center;margin-top:20px;padding-top:14px;border-top:1px solid #315047;font-size:13px;color:#b8ccc4;}
+.support a{color:#35df9e;text-decoration:none;font-weight:bold;}
+
+/* 2. DASHBOARD */
+#dashboardView{display:none;background:#f4f7fb;min-height:100vh;padding-bottom:84px;color:#1e293b;}
+.top-bar{background:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.05);position:sticky;top:0;z-index:10;gap:8px;}
+.bal-wrap{display:flex;align-items:center;gap:10px;}
+.app-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:17px;}
+.bal-lbl{font-size:10px;color:#64748b;}
+.bal-val{font-size:16px;font-weight:bold;color:#0f172a;}
+.top-actions{display:flex;gap:6px;align-items:center;}
+.btn-dep{background:#16a34a;color:#fff;border:none;padding:8px 11px;border-radius:16px;font-weight:bold;font-size:12px;cursor:pointer;}
+.btn-wd{background:#0f172a;color:#fff;border:none;padding:8px 11px;border-radius:16px;font-weight:bold;font-size:12px;cursor:pointer;}
+.lang-sel{border:1px solid #cbd5e1;border-radius:8px;padding:6px;font-size:11px;background:#f8fafc;}
+
+.content{padding:16px;max-width:480px;margin:0 auto;}
+.tab-section{display:none;}.tab-section.active{display:block;}
+.sec-title{font-size:18px;font-weight:bold;color:#1d4ed8;margin-bottom:4px;}
+.sec-sub{font-size:13px;color:#64748b;margin-bottom:14px;}
+
+/* Hero App Photo Card */
+.hero-photo-card{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;background:linear-gradient(135deg,#0f172a,#1d4ed8);color:#fff;box-shadow:0 10px 24px rgba(15,23,42,.16);}
+.hero-photo-card img{width:100%;height:165px;object-fit:cover;display:block;opacity:.42;}
+.hero-photo-overlay{position:relative;padding:16px;margin-top:-165px;min-height:165px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,rgba(15,23,42,.45),rgba(15,23,42,.88));}
+.hero-pill{display:inline-block;background:rgba(53,223,158,.2);color:#35df9e;border:1px solid rgba(53,223,158,.5);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:bold;width:fit-content;}
+.hero-title{font-size:20px;font-weight:bold;margin-top:6px;}
+.hero-sub{font-size:12px;color:#dbeafe;margin-top:4px;}
+.hero-user-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18);font-size:12px;}
+
+.profit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.card{border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.card-blue{background:linear-gradient(135deg,#e0f2fe,#f0f9ff);}
+.card-yellow{background:linear-gradient(135deg,#fef3c7,#fffbeb);}
+.card h3{font-size:16px;color:#0f172a;margin-bottom:10px;}
+.arrow-btn{display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;background:#fff;border-radius:50%;color:#0284c7;font-weight:bold;text-decoration:none;}
+.banner{border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.05);}
+.banner-guide{background:linear-gradient(135deg,#fff7ed,#e0f2fe);}
+.banner-wa{background:linear-gradient(135deg,#ecfdf5,#dcfce7);}
+.banner h3{font-size:17px;color:#0f172a;margin-bottom:6px;}
+.banner p{font-size:12px;color:#475569;}
+
+/* Task Cards */
+.task-stack{display:flex;flex-direction:column;gap:12px;}
+.task-card{background:#fff;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.05);border-left:4px solid #2563eb;}
+.task-card.bank-task{border-left-color:#16a34a;}
+.task-reward{font-size:13px;font-weight:bold;color:#16a34a;margin-top:4px;}
+.task-status{font-size:11px;color:#64748b;margin-top:2px;}
+
+/* Order Book (Buy tab) */
+.tips-box{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:10px 12px;border-radius:12px;font-size:12px;margin-bottom:12px;text-align:center;font-weight:bold;}
+.filter-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;}
+.filter-chip{background:#fff;border:1px solid #cbd5e1;color:#334155;padding:7px 12px;border-radius:18px;font-size:12px;font-weight:bold;cursor:pointer;white-space:nowrap;}
+.filter-chip.active{background:#facc15;border-color:#eab308;color:#0f172a;}
+.order-list{display:flex;flex-direction:column;gap:10px;}
+.order-card{background:#fff;border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.order-left{display:flex;align-items:center;gap:12px;}
+.order-badge{width:40px;height:40px;border-radius:50%;background:#e2e8f0;color:#0f172a;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;}
+.order-amt{font-size:18px;font-weight:bold;color:#0f172a;}
+.order-bonus{font-size:12px;font-weight:bold;color:#ea580c;margin-top:2px;}
+.order-sub{font-size:11px;color:#64748b;margin-top:2px;}
+.buy-btn{background:#facc15;color:#0f172a;border:none;padding:10px 22px;border-radius:20px;font-weight:bold;font-size:14px;cursor:pointer;box-shadow:0 3px 10px rgba(250,204,21,.35);}
+
+.me-hero{background:linear-gradient(180deg,#dbeafe,#eff6ff);border-radius:18px;padding:20px;margin-bottom:14px;}
+.me-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.me-bal{font-size:28px;font-weight:bold;color:#0f172a;margin:4px 0 12px;}
+.menu-list{background:#fff;border-radius:16px;overflow:hidden;margin-bottom:14px;}
+.menu-row{padding:15px 16px;display:flex;justify-content:space-between;border-bottom:1px solid #f1f5f9;font-size:14px;cursor:pointer;}
+.menu-row:last-child{border-bottom:none;}
+.logout-btn{width:100%;padding:13px;background:#2563eb;color:#fff;border:none;border-radius:12px;font-weight:bold;font-size:15px;cursor:pointer;}
+
+
+/* Bottom Nav Glow & Active Scale */
+.bottom-nav{padding:10px 6px 12px;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);box-shadow:0 -6px 24px rgba(15,23,42,.08);}
+.nav-item{font-size:13px;font-weight:700;padding:8px 12px;border-radius:14px;gap:4px;transition:all .2s ease;position:relative;}
+.nav-item span{font-size:13px;letter-spacing:.2px;}
+.nav-item.active{color:#0f172a;background:linear-gradient(135deg,#fef08a,#facc15);transform:translateY(-3px) scale(1.08);box-shadow:0 0 16px rgba(250,204,21,.75),0 6px 14px rgba(37,99,235,.18);}
+.nav-item.active::after{content:"";position:absolute;bottom:2px;width:18px;height:3px;border-radius:999px;background:#1d4ed8;}
+
+/* base nav */
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #e2e8f0;z-index:20;}
+.nav-item{background:none;border:none;font-size:11px;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;}
+.nav-item.active{color:#2563eb;font-weight:bold;}
+
+/* 3. SUBPAGES */
+.subpage{display:none;position:fixed;inset:0;background:#f4f7fb;z-index:40;overflow-y:auto;padding-bottom:96px;}
+.subpage.active{display:block;}
+.subpage.dark-pay{background:#182456;color:#fff;}
+.sub-hdr{background:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.05);position:sticky;top:0;z-index:10;}
+.subpage.dark-pay .sub-hdr{background:#1f2f6b;color:#fff;}
+.hdr-l{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:bold;}
+.back-btn{background:none;border:none;font-size:24px;color:inherit;cursor:pointer;padding:0 4px;}
+.sub-body{max-width:480px;margin:0 auto;padding:16px;}
+
+.bal-banner{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border-radius:16px;padding:20px;margin-bottom:12px;}
+.bal-row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;}
+.wd-all{background:#fff;color:#0f172a;border:none;padding:9px 14px;border-radius:10px;font-weight:bold;cursor:pointer;}
+.amt-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.amt-card{background:#fff;border:2px solid transparent;border-radius:14px;padding:15px;display:flex;justify-content:space-between;cursor:pointer;}
+.amt-card.selected{border-color:#2563eb;background:#eff6ff;}
+.card-box{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;}
+.bank-box{border:1.5px solid #3b82f6;border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#f8fbff;}
+.wd-submit{width:100%;padding:15px;border:none;border-radius:12px;background:#cbd5e1;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;}
+.wd-submit.ready{background:#2563eb;}
+.bank-form{background:#fff;border-radius:16px;padding:20px;}
+.fg{margin-bottom:16px;}.fl{display:block;font-size:14px;font-weight:bold;color:#0f172a;margin-bottom:6px;}
+.fl span{color:#ef4444;margin-right:4px;}
+.fi{width:100%;padding:11px 2px;border:none;border-bottom:1.5px solid #cbd5e1;font-size:15px;outline:none;background:transparent;}
+.save-btn{width:100%;padding:15px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;}
+.toast{margin-top:12px;text-align:center;font-size:13px;font-weight:bold;color:#16a34a;min-height:20px;}
+
+/* Deposit & Checkout */
+.method-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.m-card{position:relative;background:#26397d;border:1.5px solid #3c54a8;border-radius:12px;padding:12px 6px;text-align:center;font-size:11px;font-weight:bold;cursor:pointer;}
+.m-card.active{background:linear-gradient(180deg,#2596ff,#1d6fe0);border-color:#8fd0ff;}
+.bonus{position:absolute;top:-6px;right:-4px;background:#ef4444;color:#fff;font-size:10px;padding:2px 5px;border-radius:6px;}
+.panel-dark{background:#243575;border-radius:16px;padding:14px;margin-bottom:14px;}
+.chip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+.chip{background:#1b285c;border:1.5px solid #3b4f9c;color:#fff;padding:12px;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;}
+.chip.active{border-color:#4ea8ff;background:#27449c;}
+.inp-row{display:flex;align-items:center;background:#182456;border:1px solid #4057ad;border-radius:10px;padding:0 12px;}
+.inp-row span{color:#60a5fa;font-size:18px;font-weight:bold;margin-right:8px;}
+.inp-row input{flex:1;background:none;border:none;color:#fff;padding:12px 4px;font-size:15px;outline:none;}
+
+.bottom-bar-dark{position:fixed;bottom:0;left:0;right:0;background:#1b285c;border-top:1px solid #334896;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:50;}
+.dep-glow{border:none;border-radius:10px;padding:12px 26px;font-size:15px;font-weight:bold;background:#475569;color:#cbd5e1;cursor:pointer;transition:.2s;}
+.dep-glow.lit{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 0 18px rgba(34,197,94,.85);}
+
+.cs-pill{background:#2d7df6;color:#fff;border:none;padding:6px 12px;border-radius:16px;font-size:12px;font-weight:bold;cursor:pointer;}
+.amt-strip{background:#2d4596;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.timer{color:#f87171;font-weight:bold;}
+.sec-lbl{font-size:13px;margin:10px 0 8px;color:#dbeafe;}
+.app-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.app-btn{border:none;border-radius:12px;padding:14px 12px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-weight:bold;box-shadow:0 6px 16px rgba(0,0,0,.18);transition:transform .15s ease;}
+.app-btn:active{transform:scale(.97);}
+.app-paytm{background:linear-gradient(135deg,#e0f2fe,#ffffff);color:#002970;}
+.app-phonepe{background:linear-gradient(135deg,#f3e8ff,#ffffff);color:#5f259f;}
+.app-logo-badge{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#fff;flex-shrink:0;}
+.app-paytm .app-logo-badge{background:linear-gradient(135deg,#00baf2,#002970);}
+.app-phonepe .app-logo-badge{background:linear-gradient(135deg,#5f259f,#8b5cf6);}
+.app-btn-label{font-size:15px;letter-spacing:.2px;}
+.qr-card{background:#2c4391;border-radius:16px;padding:16px;text-align:center;margin-bottom:14px;}
+.qr-frame{width:190px;height:190px;margin:0 auto 12px;background:#fff;border-radius:12px;padding:8px;display:flex;align-items:center;justify-content:center;}
+.qr-frame img{width:100%;height:100%;object-fit:contain;}
+.utr-warn{font-size:12px;color:#f87171;margin-bottom:8px;}
+.utr-box{display:flex;gap:8px;background:#26397d;border:1px solid #6366f1;border-radius:12px;padding:6px 8px;}
+.utr-box input{flex:1;background:none;border:none;color:#fff;padding:8px;font-size:14px;outline:none;}
+.paste-btn{background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:0 14px;font-weight:bold;cursor:pointer;}
+.footer-act{position:fixed;bottom:0;left:0;right:0;background:#1b285c;padding:10px 14px;display:grid;grid-template-columns:1fr 1.6fr;gap:10px;z-index:50;}
+.btn-cancel{background:#334155;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer;}
+.btn-submit{background:#475569;color:#cbd5e1;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer;}
+.btn-submit.ready{background:#2563eb;color:#fff;}
+.status-txt{font-size:12px;color:#86efac;margin-top:8px;min-height:18px;}
+</style>
+</head>
+<body>
+
+<!-- 1. LOGIN / REGISTER -->
+<div id="authView">
+  <div class="auth-container">
+    <div class="logo">Earn Money</div>
+    <p class="subtitle">Welcome to our rewards platform</p>
+    <div class="tabs">
+      <button type="button" id="tabBtnLogin" class="active">Login</button>
+      <button type="button" id="tabBtnReg">Register</button>
+    </div>
+    <div id="login" class="form active">
+      <h2>Login Account</h2>
+      <form id="loginForm">
+        <label>Mobile Number</label>
+        <input id="loginMobile" type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="Enter mobile number" required>
+        <label>Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter password" required>
+        <button class="main-btn" type="submit">Login Now</button>
+        <button class="demo-btn" type="button" id="quickDemoBtn">Quick Demo Login (No Register)</button>
+      </form>
+    </div>
+    <div id="register" class="form">
+      <h2>Create Account</h2>
+      <form id="registerForm">
+        <label>Mobile Number</label>
+        <input id="regMobile" type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="Enter mobile number" required>
+        <label>Create Password</label>
+        <input id="regPassword" type="password" minlength="4" placeholder="Create password" required>
+        <label>Confirm Password</label>
+        <input id="confirmPassword" type="password" placeholder="Confirm password" required>
+        <button class="main-btn" type="submit">Register Now</button>
+      </form>
+    </div>
+    <div id="message" class="message"></div>
+    <div class="support">Customer Support<br><br><a href="tel:8127998910">Call 8127998910</a></div>
+  </div>
+</div>
+
+<!-- 2. DASHBOARD -->
+<div id="dashboardView">
+  <div class="top-bar">
+    <div class="bal-wrap">
+      <div class="app-icon">E</div>
+      <div>
+        <div class="bal-lbl">ACCOUNT BALANCE</div>
+        <div class="bal-val" id="balanceText">&#8377; 0.00</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-dep" id="topDepBtn">Deposit</button>
+      <button type="button" class="btn-wd" id="topWdBtn">Withdraw</button>
+      <select class="lang-sel"><option>English</option><option>Hindi</option></select>
+    </div>
+  </div>
+
+  <div class="content">
+    <div id="tab-home" class="tab-section active">
+      <div class="hero-photo-card">
+        <img id="heroAppPhoto" src="app-banner.jpg" alt="Earn Money App Banner">
+        <div class="hero-photo-overlay">
+          <div>
+            <span class="hero-pill">PREMIUM REWARDS APP</span>
+            <div class="hero-title">Earn Money Rewards</div>
+            <div class="hero-sub">Daily check-in, bank reward &amp; 1-hour order returns</div>
+          </div>
+          <div class="hero-user-row">
+            <span>Logged in: <strong id="homeUserPhone">-</strong></span>
+            <span id="homeUserCode">Code: MY41RK</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title">Available Tasks</div>
+      <div class="sec-sub">Complete daily tasks and earn money</div>
+      <div class="sec-title">Profit Advantage</div>
+      <div class="profit-grid">
+        <div class="card card-blue"><h3>Download installer</h3><a class="arrow-btn" href="#" id="installerLink">&rarr;</a></div>
+        <div class="card card-yellow"><h3>Platform Guide</h3><a class="arrow-btn" href="#" id="guideLink">&rarr;</a></div>
+      </div>
+      <div class="banner banner-guide"><h3>HOW TO CREATE EARNING LINKS</h3><p>Share rewards links and track demo balance.</p></div>
+      <div class="banner banner-wa"><h3>Buy Orders (+30% / 1 hr)</h3><p>Switch to Order tab to buy orders from &#8377;100 to &#8377;20,000.</p></div>
+    </div>
+
+    <div id="tab-task" class="tab-section">
+      <div class="sec-title">Daily Tasks</div>
+      <div class="sec-sub">Complete tasks below to add instant bonus to your balance</div>
+      <div class="task-stack">
+        <div class="task-card">
+          <div>
+            <strong>Daily Check-in</strong>
+            <div class="task-reward">Reward: &#8377; 10.00</div>
+            <div class="task-status" id="checkinStatus">Available once per day</div>
+          </div>
+          <button type="button" class="btn-dep" id="claimCheckinBtn">Claim &#8377;10</button>
+        </div>
+        <div class="task-card bank-task">
+          <div>
+            <strong>Add Bank Account</strong>
+            <div class="task-reward">Reward: &#8377; 10.00</div>
+            <div class="task-status" id="bankTaskStatus">Link bank account to unlock reward</div>
+          </div>
+          <button type="button" class="btn-wd" id="claimBankTaskBtn">Add / Claim</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-order" class="tab-section">
+      <div class="sec-title">Buy Orders</div>
+      <div class="sec-sub">1 hour return: +30% extra on every order (&#8377;100 to &#8377;20,000)</div>
+      <div class="tips-box">Tips: Tap Buy to pay via QR, PhonePe (8127998910@ybl) or Paytm (8127998910@ptyes)</div>
+      <div class="filter-row" id="orderFilters">
+        <button type="button" class="filter-chip active" data-range="all">All</button>
+        <button type="button" class="filter-chip" data-range="low">&#8377;100 - &#8377;1,000</button>
+        <button type="button" class="filter-chip" data-range="mid">&#8377;1,100 - &#8377;5,000</button>
+        <button type="button" class="filter-chip" data-range="high">&#8377;5,100 - &#8377;20,000</button>
+      </div>
+      <div class="order-list" id="orderList"></div>
+    </div>
+
+    <div id="tab-me" class="tab-section">
+      <div class="me-hero">
+        <div class="me-top"><div class="app-icon">U</div><div><div id="mePhone" style="font-weight:bold;">-</div><small>Invitation Code: MY41RK</small></div></div>
+        <small>Account Balance</small>
+        <div class="me-bal" id="meBalance">+&#8377; 0.00</div>
+        <div style="display:flex;gap:10px;">
+          <button type="button" class="btn-wd" id="meWdBtn">Withdraw</button>
+          <button type="button" class="btn-dep" id="meDepBtn">+ Deposit</button>
+        </div>
+      </div>
+      <div class="menu-list">
+        <div class="menu-row" id="menuBankRow"><span>Bank Cards / Add Account</span><span>&rsaquo;</span></div>
+        <div class="menu-row" id="menuDepRow"><span>Deposit</span><span>&rsaquo;</span></div>
+      </div>
+      <button type="button" class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button type="button" class="nav-item active" id="navHome" data-tab="home"><span>Home</span></button>
+    <button type="button" class="nav-item" id="navTask" data-tab="task"><span>Task</span></button>
+    <button type="button" class="nav-item" id="navOrder" data-tab="order"><span>Order</span></button>
+    <button type="button" class="nav-item" id="navMe" data-tab="me"><span>Me</span></button>
+  </div>
+</div>
+
+<!-- 3. WITHDRAW -->
+<div id="withdrawPage" class="subpage">
+  <div class="sub-hdr"><div class="hdr-l"><button type="button" class="back-btn" id="wdBackBtn">&lsaquo;</button><span>Withdraw</span></div></div>
+  <div class="sub-body">
+    <div class="bal-banner">
+      <small>Account Balance</small>
+      <div class="bal-row"><h2 id="withdrawBalance">&#8377; 0.00</h2><button type="button" class="wd-all" id="wdAllBtn">Withdraw All</button></div>
+    </div>
+    <div class="amt-grid">
+      <div class="amt-card" data-amt="200"><strong>&#8377; 200.00</strong><span>Fee: &#8377; 0.00</span></div>
+      <div class="amt-card" data-amt="300"><strong>&#8377; 300.00</strong><span>Fee: &#8377; 0.00</span></div>
+      <div class="amt-card" data-amt="500"><strong>&#8377; 500.00</strong><span>Fee: &#8377; 0.00</span></div>
+      <div class="amt-card" data-amt="5000"><strong>&#8377; 5000.00</strong><span>Fee: &#8377; 0.00</span></div>
+    </div>
+    <div class="card-box">
+      <div class="bank-box" id="openBankBox">
+        <div><h4 id="cardHolderName">Add Bank Account</h4><small id="cardAccountNo">Tap here to add account details</small></div>
+        <span>&#9998;</span>
+      </div>
+    </div>
+    <button type="button" id="submitWithdrawBtn" class="wd-submit">Submit</button>
+    <div id="withdrawMsg" class="toast"></div>
+  </div>
+</div>
+
+<!-- 4. BANK CARDS -->
+<div id="bankPage" class="subpage">
+  <div class="sub-hdr"><div class="hdr-l"><button type="button" class="back-btn" id="bankBackBtn">&lsaquo;</button><span>Bank Cards</span></div></div>
+  <div class="sub-body">
+    <form class="bank-form" id="bankForm">
+      <div class="fg"><label class="fl"><span>*</span>Name</label><input id="bankNameHolder" class="fi" required></div>
+      <div class="fg"><label class="fl"><span>*</span>Account Number</label><input id="bankAccountNumber" class="fi" required></div>
+      <div class="fg"><label class="fl"><span>*</span>IFSC Code</label><input id="bankIfsc" class="fi" required></div>
+      <div class="fg"><label class="fl"><span>*</span>Bank Name</label><input id="bankName" class="fi" required></div>
+      <button type="submit" class="save-btn">Save Account</button>
+      <div id="bankMsg" class="toast"></div>
+    </form>
+  </div>
+</div>
+
+<!-- 5. DEPOSIT -->
+<div id="depositPage" class="subpage dark-pay">
+  <div class="sub-hdr">
+    <div class="hdr-l"><button type="button" class="back-btn" id="depBackBtn">&lsaquo;</button><span>Deposit</span></div>
+    <span style="font-size:12px;color:#cbd5e1;">Deposit history</span>
+  </div>
+  <div class="sub-body">
+    <div class="bal-banner"><small>Account Balance</small><div style="font-size:28px;font-weight:bold;" id="depWalletBal">&#8377; 0.00</div></div>
+    <div class="method-grid">
+      <div class="m-card active" data-method="UPI-QR"><span class="bonus">+3%</span>UPI-QR</div>
+      <div class="m-card" data-method="UPI x QR"><span class="bonus">+3%</span>UPI x QR</div>
+      <div class="m-card" data-method="E-Wallet"><span class="bonus">+3%</span>E-Wallet</div>
+      <div class="m-card" data-method="Paytm x QR"><span class="bonus">+3%</span>Paytm x QR</div>
+    </div>
+    <div class="panel-dark">
+      <div style="font-weight:bold;margin-bottom:10px;">Deposit amount</div>
+      <div class="chip-grid">
+        <button type="button" class="chip" data-val="100">&#8377; 100</button>
+        <button type="button" class="chip" data-val="300">&#8377; 300</button>
+        <button type="button" class="chip" data-val="500">&#8377; 500</button>
+        <button type="button" class="chip" data-val="700">&#8377; 700</button>
+        <button type="button" class="chip" data-val="1000">&#8377; 1K</button>
+        <button type="button" class="chip" data-val="2000">&#8377; 2K</button>
+      </div>
+      <div class="inp-row"><span>&#8377;</span><input id="amtInput" type="number" min="100" max="50000" placeholder="100.00 - 50,000.00"></div>
+    </div>
+  </div>
+  <div class="bottom-bar-dark">
+    <small id="methodMeta">Recharge Method: UPI-QR</small>
+    <button type="button" id="depositGlowBtn" class="dep-glow">Deposit</button>
+  </div>
+</div>
+
+<!-- 6. CHECKOUT / QR -->
+<div id="checkoutPage" class="subpage dark-pay">
+  <div class="sub-hdr">
+    <div class="hdr-l"><button type="button" class="back-btn" id="coBackBtn">&lsaquo;</button><span>ArUpiPay</span></div>
+    <button type="button" class="cs-pill" id="csBtn">Customer Service</button>
+  </div>
+  <div class="sub-body">
+    <div class="amt-strip">
+      <div><strong id="payAmtText" style="font-size:24px;">&#8377;100.00</strong> <span style="cursor:pointer;" id="copyAmtBtn">[Copy]</span></div>
+      <div class="timer" id="timerText">14:57</div>
+    </div>
+    <div class="sec-lbl">Choose a payment method to pay</div>
+    <div class="app-row">
+      <button type="button" class="app-btn app-paytm" id="paytmBtn" aria-label="Pay with Paytm"><span class="app-logo-badge">P</span><span class="app-btn-label">Paytm</span></button>
+      <button type="button" class="app-btn app-phonepe" id="phonepeBtn" aria-label="Pay with PhonePe"><span class="app-logo-badge">&#8377;</span><span class="app-btn-label">PhonePe</span></button>
+    </div>
+    <div class="sec-lbl">Use Mobile Scan code to pay</div>
+    <div class="qr-card">
+      <div class="qr-frame">
+        <img id="qrImg" src="qr.jpg" alt="UPI QR Scanner">
+      </div>
+      <div style="font-size:12px;color:#e2e8f0;text-align:left;">1. Scan with another device or UPI app.<br>2. Gallery scan limits may apply.</div>
+    </div>
+    <div class="sec-lbl">Input UTR / Paste UTR</div>
+    <div class="utr-warn">If you do not back fill UTR / paste UTR, verification will fail.</div>
+    <div class="utr-box">
+      <input id="utrInput" type="text" maxlength="12" pattern="[0-9]{12}" placeholder="Input 12 digits here">
+      <button type="button" class="paste-btn" id="pasteUtrBtn">Paste</button>
+    </div>
+    <div id="statusTxt" class="status-txt"></div>
+  </div>
+  <div class="footer-act">
+    <button type="button" class="btn-cancel" id="coCancelBtn">Cancel</button>
+    <button type="button" id="submitUtrBtn" class="btn-submit">Submit (UTR not entered)</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var memStore = {};
+  function byId(id) { return document.getElementById(id); }
+
+  function readStore(k) {
+    try { return window.localStorage.getItem(k); }
+    catch (e) { return memStore.hasOwnProperty(k) ? memStore[k] : null; }
+  }
+  function writeStore(k, v) {
+    try { window.localStorage.setItem(k, v); }
+    catch (e) { memStore[k] = String(v); }
+  }
+  function removeStore(k) {
+    try { window.localStorage.removeItem(k); }
+    catch (e) { delete memStore[k]; }
+  }
+
+  var selectedWithdrawAmt = 0;
+  var selectedMethod = 'UPI-QR';
+  var currentAmt = 0;
+  var currentOrderReturn = 0;
+  var timerId = null;
+
+  // Embedded SVG fallback banner so app photo always looks crisp even offline
+  var fallbackBannerSvg = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#06b6d4"/>' +
+    '</linearGradient></defs>' +
+    '<rect width="800" height="320" fill="url(#g)"/>' +
+    '<circle cx="660" cy="70" r="110" fill="#35df9e" fill-opacity="0.16"/>' +
+    '<circle cx="140" cy="280" r="130" fill="#facc15" fill-opacity="0.14"/>' +
+    '</svg>'
+  );
+
+  function initHeroBanner() {
+    var img = byId('heroAppPhoto');
+    if (!img) return;
+    img.onerror = function() {
+      img.onerror = null;
+      img.src = fallbackBannerSvg;
+    };
+    img.src = 'app-banner.jpg';
+  }
+
+  function buildOrders() {
+    var arr = [];
+    for (var amt = 100; amt <= 20000; amt += 100) {
+      var bonus = Math.round(amt * 0.30);
+      arr.push({ amount: amt, bonus: bonus, payout: amt + bonus });
+    }
+    return arr;
+  }
+  var allOrders = buildOrders();
+
+  function renderOrders(range) {
+    var list = byId('orderList');
+    if (!list) return;
+    var html = '';
+    for (var i = 0; i < allOrders.length; i++) {
+      var o = allOrders[i];
+      if (range === 'low' && o.amount > 1000) continue;
+      if (range === 'mid' && (o.amount <= 1000 || o.amount > 5000)) continue;
+      if (range === 'high' && o.amount <= 5000) continue;
+      html += '<div class="order-card">' +
+        '<div class="order-left">' +
+          '<div class="order-badge">A</div>' +
+          '<div>' +
+            '<div class="order-amt">&#8377;' + o.amount + '</div>' +
+            '<div class="order-bonus">+&#8377;' + o.bonus + ' (1 hr return: &#8377;' + o.payout + ')</div>' +
+            '<div class="order-sub">Instant QR &bull; PhonePe &bull; Paytm</div>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="buy-btn" data-amt="' + o.amount + '" data-payout="' + o.payout + '">Buy</button>' +
+      '</div>';
+    }
+    list.innerHTML = html;
+
+    var buyBtns = list.querySelectorAll('.buy-btn');
+    for (var j = 0; j < buyBtns.length; j++) {
+      buyBtns[j].addEventListener('click', function() {
+        var amt = parseFloat(this.getAttribute('data-amt'));
+        var payout = parseFloat(this.getAttribute('data-payout'));
+        openCheckoutWithAmount(amt, payout);
+      });
+    }
+  }
+
+  function showForm(f, btn) {
+    var forms = document.querySelectorAll('.form');
+    for (var i = 0; i < forms.length; i++) forms[i].classList.remove('active');
+    byId(f).classList.add('active');
+    var btns = document.querySelectorAll('.tabs button');
+    for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+    btn.classList.add('active');
+    byId('message').textContent = '';
+  }
+
+  function userKey(prefix) {
+    return prefix + '_' + (readStore('currentUser') || 'guest');
+  }
+  function getBal() {
+    return parseFloat(readStore(userKey('bal')) || '0') || 0;
+  }
+  function updateBalanceUI() {
+    var b = getBal().toFixed(2);
+    byId('balanceText').textContent = '₹ ' + b;
+    byId('meBalance').textContent = '+₹ ' + b;
+    byId('withdrawBalance').textContent = '₹ ' + b;
+    byId('depWalletBal').textContent = '₹ ' + b;
+  }
+  function addDemoBalance(amt) {
+    writeStore(userKey('bal'), getBal() + amt);
+    updateBalanceUI();
+  }
+
+  function updateTaskUI() {
+    var today = new Date().toISOString().slice(0, 10);
+    var claimedToday = readStore(userKey('checkinDate')) === today;
+    var bankRewardDone = readStore(userKey('bankRewardClaimed')) === '1';
+
+    var cBtn = byId('claimCheckinBtn');
+    var cStatus = byId('checkinStatus');
+    if (claimedToday) {
+      cBtn.textContent = 'Claimed';
+      cStatus.textContent = 'Today check-in reward (₹10) claimed';
+    } else {
+      cBtn.textContent = 'Claim ₹10';
+      cStatus.textContent = 'Available once per day';
+    }
+
+    var bBtn = byId('claimBankTaskBtn');
+    var bStatus = byId('bankTaskStatus');
+    var s = null;
+    try { s = JSON.parse(readStore(userKey('bank')) || 'null'); } catch (e) {}
+    if (bankRewardDone) {
+      bBtn.textContent = 'Claimed';
+      bStatus.textContent = 'Bank account reward (₹10) claimed';
+    } else if (s && s.account) {
+      bBtn.textContent = 'Claim ₹10';
+      bStatus.textContent = 'Bank linked! Tap to claim ₹10 reward';
+    } else {
+      bBtn.textContent = 'Add / Claim';
+      bStatus.textContent = 'Link bank account to unlock ₹10 reward';
+    }
+  }
+
+  function closeSubpages() {
+    if (timerId) clearInterval(timerId);
+    var pages = document.querySelectorAll('.subpage');
+    for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  }
+
+
+  function formatUserPhone(mobile) {
+    var clean = String(mobile || '').replace(/\D/g, '');
+    if (!clean) return '-';
+    return clean.indexOf('91') === 0 && clean.length > 10 ? clean : '91' + clean;
+  }
+
+  function syncUserPhone(mobile) {
+    var active = mobile || readStore('currentUser') || '';
+    var formatted = formatUserPhone(active);
+    if (byId('mePhone')) byId('mePhone').textContent = formatted;
+    if (byId('homeUserPhone')) byId('homeUserPhone').textContent = formatted;
+    var slots = document.querySelectorAll('[data-user-phone]');
+    for (var i = 0; i < slots.length; i++) {
+      slots[i].textContent = formatted;
+    }
+  }
+
+  function openDashboard(mobile) {
+    var cleanMobile = String(mobile || '').replace(/\D/g, '');
+    if (cleanMobile) writeStore('currentUser', cleanMobile);
+    byId('authView').style.display = 'none';
+    byId('dashboardView').style.display = 'block';
+    syncUserPhone(cleanMobile);
+    initHeroBanner();
+    updateBalanceUI();
+    renderBankCard();
+    updateTaskUI();
+    renderOrders('all');
+  }
+
+  function switchTab(tabName, btn) {
+    var secs = document.querySelectorAll('.tab-section');
+    for (var i = 0; i < secs.length; i++) secs[i].classList.remove('active');
+    byId('tab-' + tabName).classList.add('active');
+    var navs = document.querySelectorAll('.nav-item');
+    for (var j = 0; j < navs.length; j++) navs[j].classList.remove('active');
+    if (btn) btn.classList.add('active');
+    syncUserPhone();
+    if (tabName === 'task') updateTaskUI();
+  }
+
+  function openWithdrawPage() {
+    closeSubpages();
+    updateBalanceUI();
+    renderBankCard();
+    byId('withdrawMsg').textContent = '';
+    byId('withdrawPage').classList.add('active');
+  }
+
+  function openBankPage() {
+    closeSubpages();
+    var s = null;
+    try { s = JSON.parse(readStore(userKey('bank')) || 'null'); } catch (e) {}
+    if (s) {
+      byId('bankNameHolder').value = s.holder || '';
+      byId('bankAccountNumber').value = s.account || '';
+      byId('bankIfsc').value = s.ifsc || '';
+      byId('bankName').value = s.bankName || '';
+    }
+    byId('bankMsg').textContent = '';
+    byId('bankPage').classList.add('active');
+  }
+
+  function renderBankCard() {
+    var s = null;
+    try { s = JSON.parse(readStore(userKey('bank')) || 'null'); } catch (e) {}
+    if (s && s.account) {
+      byId('cardHolderName').textContent = s.holder;
+      byId('cardAccountNo').textContent = s.account + ' - ' + s.bankName;
+    } else {
+      byId('cardHolderName').textContent = 'Add Bank Account';
+      byId('cardAccountNo').textContent = 'Tap here to add account details';
+    }
+    updateSubmitState();
+    updateTaskUI();
+  }
+
+  function updateSubmitState() {
+    var s = null;
+    try { s = JSON.parse(readStore(userKey('bank')) || 'null'); } catch (e) {}
+    byId('submitWithdrawBtn').classList.toggle('ready', selectedWithdrawAmt > 0 && s && s.account);
+  }
+
+  function syncDepositBtn() {
+    var v = parseFloat(byId('amtInput').value);
+    var ok = !!(v && v >= 100);
+    byId('depositGlowBtn').classList.toggle('lit', ok);
+    byId('depositGlowBtn').textContent = ok ? 'Deposit ₹' + v : 'Deposit';
+  }
+
+  function openDepositPage() {
+    closeSubpages();
+    updateBalanceUI();
+    syncDepositBtn();
+    byId('depositPage').classList.add('active');
+  }
+
+  function renderFallbackQr() {
+    var upi = selectedMethod.toLowerCase().indexOf('paytm') !== -1 ? '8127998910@ptyes' : '8127998910@ybl';
+    var url = 'upi://pay?pa=' + encodeURIComponent(upi) + '&pn=EarnMoney&am=' + encodeURIComponent(currentAmt.toFixed(2)) + '&cu=INR';
+    var img = byId('qrImg');
+    img.onerror = null;
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(url);
+  }
+
+  function startTimer(sec) {
+    if (timerId) clearInterval(timerId);
+    timerId = setInterval(function() {
+      var m = String(Math.floor(sec / 60));
+      var s = String(sec % 60);
+      if (m.length < 2) m = '0' + m;
+      if (s.length < 2) s = '0' + s;
+      byId('timerText').textContent = m + ':' + s;
+      if (sec-- <= 0) clearInterval(timerId);
+    }, 1000);
+  }
+
+  function openCheckoutWithAmount(amt, payout) {
+    currentAmt = amt;
+    currentOrderReturn = payout || amt;
+    byId('payAmtText').textContent = '₹' + amt.toFixed(2);
+    byId('utrInput').value = '';
+    byId('statusTxt').textContent = payout ? ('1 hr return: ₹' + payout.toFixed(2)) : '';
+    var img = byId('qrImg');
+    img.onerror = renderFallbackQr;
+    img.src = 'qr.jpg';
+    syncSubmitBtn();
+    closeSubpages();
+    byId('checkoutPage').classList.add('active');
+    startTimer(15 * 60);
+  }
+
+  function openCheckoutPage() {
+    var v = parseFloat(byId('amtInput').value);
+    if (!v || v < 100) {
+      alert('Minimum 100 select karein.');
+      return;
+    }
+    openCheckoutWithAmount(v, 0);
+  }
+
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(String(t)).catch(function() {});
+    }
+  }
+
+  function launchApp(app, upi) {
+    copyText(upi);
+    var qs = 'pa=' + encodeURIComponent(upi) + '&pn=EarnMoney&am=' + encodeURIComponent(currentAmt.toFixed(2)) + '&cu=INR';
+    var primary = app === 'phonepe' ? 'phonepe://pay?' + qs : 'paytmmp://pay?' + qs;
+    byId('statusTxt').textContent = 'Opening ' + (app === 'phonepe' ? 'PhonePe' : 'Paytm') + '...';
+    window.location.href = primary;
+    setTimeout(function() { window.location.href = 'upi://pay?' + qs; }, 600);
+  }
+
+  function syncSubmitBtn() {
+    var ok = /^\d{12}$/.test(byId('utrInput').value.trim());
+    byId('submitUtrBtn').classList.toggle('ready', ok);
+    byId('submitUtrBtn').textContent = ok ? 'Submit UTR' : 'Submit (UTR not entered)';
+  }
+
+  // Event Bindings
+  byId('tabBtnLogin').addEventListener('click', function() { showForm('login', this); });
+  byId('tabBtnReg').addEventListener('click', function() { showForm('register', this); });
+
+  byId('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var m = byId('regMobile').value.trim();
+    var p = byId('regPassword').value;
+    var c = byId('confirmPassword').value;
+    if (p !== c) { byId('message').textContent = 'Passwords do not match!'; return; }
+    var users = {};
+    try { users = JSON.parse(readStore('earnUsers') || '{}'); } catch (err) {}
+    if (users[m]) { byId('message').textContent = 'Number already registered!'; return; }
+    users[m] = p;
+    writeStore('earnUsers', JSON.stringify(users));
+    byId('message').textContent = 'Registered! Please login.';
+    e.target.reset();
+  });
+
+  byId('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var m = byId('loginMobile').value.trim();
+    var p = byId('loginPassword').value;
+    var users = {};
+    try { users = JSON.parse(readStore('earnUsers') || '{}'); } catch (err) {}
+    if (users[m] === p) {
+      writeStore('currentUser', m);
+      openDashboard(m);
+    } else {
+      byId('message').textContent = 'Invalid mobile number or password.';
+    }
+  });
+
+  byId('quickDemoBtn').addEventListener('click', function() {
+    var entered = (byId('loginMobile').value || '').replace(/\D/g, '');
+    var demoNum = entered.length === 10 ? entered : '9876543210';
+    writeStore('currentUser', demoNum);
+    openDashboard(demoNum);
+  });
+
+  byId('topDepBtn').addEventListener('click', openDepositPage);
+  byId('topWdBtn').addEventListener('click', openWithdrawPage);
+  byId('meDepBtn').addEventListener('click', openDepositPage);
+  byId('meWdBtn').addEventListener('click', openWithdrawPage);
+  byId('menuBankRow').addEventListener('click', openBankPage);
+  byId('menuDepRow').addEventListener('click', openDepositPage);
+
+  byId('claimCheckinBtn').addEventListener('click', function() {
+    var today = new Date().toISOString().slice(0, 10);
+    if (readStore(userKey('checkinDate')) === today) {
+      alert('Aaj ka Daily Check-in ₹10 reward already claim ho chuka hai.');
+      return;
+    }
+    writeStore(userKey('checkinDate'), today);
+    addDemoBalance(10);
+    updateTaskUI();
+    alert('Daily Check-in ₹10 balance mein add ho gaya!');
+  });
+
+  byId('claimBankTaskBtn').addEventListener('click', function() {
+    var s = null;
+    try { s = JSON.parse(readStore(userKey('bank')) || 'null'); } catch (e) {}
+    if (!s || !s.account) {
+      openBankPage();
+      return;
+    }
+    if (readStore(userKey('bankRewardClaimed')) === '1') {
+      alert('Add Bank Account ₹10 reward already claim ho chuka hai.');
+      return;
+    }
+    writeStore(userKey('bankRewardClaimed'), '1');
+    addDemoBalance(10);
+    updateTaskUI();
+    alert('Add Bank Account ₹10 reward balance mein add ho gaya!');
+  });
+
+  byId('installerLink').addEventListener('click', function(e) { e.preventDefault(); alert('Demo installer soon.'); });
+  byId('guideLink').addEventListener('click', function(e) { e.preventDefault(); switchTab('order', byId('navOrder')); });
+
+  var filterChips = document.querySelectorAll('.filter-chip');
+  for (var f = 0; f < filterChips.length; f++) {
+    filterChips[f].addEventListener('click', function() {
+      for (var k = 0; k < filterChips.length; k++) filterChips[k].classList.remove('active');
+      this.classList.add('active');
+      renderOrders(this.getAttribute('data-range'));
+    });
+  }
+
+  byId('logoutBtn').addEventListener('click', function() {
+    removeStore('currentUser');
+    closeSubpages();
+    syncUserPhone('');
+    byId('dashboardView').style.display = 'none';
+    byId('authView').style.display = 'flex';
+  });
+
+  var navBtns = document.querySelectorAll('.nav-item');
+  for (var i = 0; i < navBtns.length; i++) {
+    navBtns[i].addEventListener('click', function() {
+      switchTab(this.getAttribute('data-tab'), this);
+    });
+  }
+
+  byId('wdBackBtn').addEventListener('click', closeSubpages);
+  byId('wdAllBtn').addEventListener('click', function() {
+    selectedWithdrawAmt = getBal();
+    var cards = document.querySelectorAll('.amt-card');
+    for (var i = 0; i < cards.length; i++) cards[i].classList.remove('selected');
+    updateSubmitState();
+  });
+
+  var amtCards = document.querySelectorAll('.amt-card');
+  for (var i = 0; i < amtCards.length; i++) {
+    amtCards[i].addEventListener('click', function() {
+      selectedWithdrawAmt = parseFloat(this.getAttribute('data-amt'));
+      for (var j = 0; j < amtCards.length; j++) amtCards[j].classList.remove('selected');
+      this.classList.add('selected');
+      updateSubmitState();
+    });
+  }
+
+  byId('openBankBox').addEventListener('click', openBankPage);
+  byId('submitWithdrawBtn').addEventListener('click', function() {
+    var s = null;
+    try { s = JSON.parse(readStore(userKey('bank')) || 'null'); } catch (e) {}
+    if (!s || !s.account) { byId('withdrawMsg').textContent = 'Pehle bank account add karein!'; return; }
+    if (selectedWithdrawAmt <= 0 || selectedWithdrawAmt > getBal()) { byId('withdrawMsg').textContent = 'Invalid or insufficient balance.'; return; }
+    writeStore(userKey('bal'), getBal() - selectedWithdrawAmt);
+    selectedWithdrawAmt = 0;
+    updateBalanceUI();
+    updateSubmitState();
+    byId('withdrawMsg').textContent = 'Demo withdrawal submitted!';
+  });
+
+  byId('bankBackBtn').addEventListener('click', openWithdrawPage);
+  byId('bankForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    writeStore(userKey('bank'), JSON.stringify({
+      holder: byId('bankNameHolder').value.trim(),
+      account: byId('bankAccountNumber').value.trim(),
+      ifsc: byId('bankIfsc').value.trim().toUpperCase(),
+      bankName: byId('bankName').value.trim()
+    }));
+    byId('bankMsg').textContent = 'Account saved successfully!';
+    renderBankCard();
+    setTimeout(openWithdrawPage, 600);
+  });
+
+  byId('depBackBtn').addEventListener('click', closeSubpages);
+  var mCards = document.querySelectorAll('.m-card');
+  for (var i = 0; i < mCards.length; i++) {
+    mCards[i].addEventListener('click', function() {
+      selectedMethod = this.getAttribute('data-method');
+      for (var j = 0; j < mCards.length; j++) mCards[j].classList.remove('active');
+      this.classList.add('active');
+      byId('methodMeta').textContent = 'Recharge Method: ' + selectedMethod;
+    });
+  }
+
+  var chips = document.querySelectorAll('.chip');
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].addEventListener('click', function() {
+      byId('amtInput').value = this.getAttribute('data-val');
+      for (var j = 0; j < chips.length; j++) chips[j].classList.remove('active');
+      this.classList.add('active');
+      syncDepositBtn();
+    });
+  }
+
+  byId('amtInput').addEventListener('input', syncDepositBtn);
+  byId('depositGlowBtn').addEventListener('click', openCheckoutPage);
+
+  byId('coBackBtn').addEventListener('click', openDepositPage);
+  byId('coCancelBtn').addEventListener('click', openDepositPage);
+  byId('csBtn').addEventListener('click', function() { alert('Support: 8127998910'); });
+  byId('copyAmtBtn').addEventListener('click', function() { copyText(currentAmt); });
+  byId('paytmBtn').addEventListener('click', function() { launchApp('paytm', '8127998910@ptyes'); });
+  byId('phonepeBtn').addEventListener('click', function() { launchApp('phonepe', '8127998910@ybl'); });
+  byId('utrInput').addEventListener('input', syncSubmitBtn);
+  byId('pasteUtrBtn').addEventListener('click', function() {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function(t) {
+        byId('utrInput').value = t.replace(/\D/g, '').slice(0, 12);
+        syncSubmitBtn();
+      }).catch(function() {});
+    }
+  });
+  byId('submitUtrBtn').addEventListener('click', function() {
+    var utr = byId('utrInput').value.trim();
+    if (!/^\d{12}$/.test(utr)) { alert('12-digit UTR daalein.'); return; }
+    var credit = currentOrderReturn > 0 ? currentOrderReturn : currentAmt;
+    addDemoBalance(credit);
+    alert('Demo UTR ' + utr + ' submitted! ' + credit + ' added.');
+    openDepositPage();
+  });
+
+  var savedUser = readStore('currentUser');
+  if (savedUser) openDashboard(savedUser);
+});
+</script>
+</body>
+</html>
